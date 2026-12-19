@@ -1,0 +1,105 @@
+
+==============================================================================
+FOCUS COUNTRY
+==============================================================================
+N = 14, k = ((N-1) mod 217)+1 = 14  ->  row 14 of countries.csv: BDI (Burundi)
+
+==============================================================================
+Q1.1  Read, reshape, remove aggregates
+==============================================================================
+raw file: 266 rows (codes) x 66 year columns -> long: 17,556 country-year rows
+codes in remittance file: 266; in metadata: 265
+in remittance file but NOT in metadata (join failure): ['INX']
+in metadata but not in remittance file: []
+join check: 265 of 266 codes matched the metadata
+aggregates removed: 49 codes dropped (48 blank-region aggregates + 1 unmatched 'INX')
+ECONOMIES REMAINING: 217   (countries.csv lists 217 -> consistency check OK)
+ECONOMIES WITH A 2023 VALUE: 174
+
+==============================================================================
+Q1.2  Join 2023 values to the map on three keys
+==============================================================================
+map: 177 units, CRS EPSG:4326, columns ['ADMIN', 'ISO_A3', 'ISO_A3_EH', 'ADM0_A3', 'CONTINENT', 'geometry']
+ISO_A3     -> 141 of 177 map units receive a value  (units coded '-99': 5)
+ISO_A3_EH  -> 143 of 177 map units receive a value  (units coded '-99': 3)
+ADM0_A3    -> 142 of 177 map units receive a value  (units coded '-99': 0)
+BEST KEY: ISO_A3_EH
+
+==============================================================================
+Q1.3  Anti-joins with the best key, recode one unit
+==============================================================================
+ANTI-JOIN A: map units with NO value: 34
+   - code is not a World Bank economy at all (disputed/territory/not in file): 8
+     Western Sahara, Falkland Islands, French Southern and Antarctic Lands, Taiwan, Antarctica, Northern Cyprus, Somaliland, Kosovo
+   - World Bank economy exists but 2023 value is blank: 26
+     Somalia, Chad, Greenland, Puerto Rico, Cuba, Togo, Central African Republic, Republic of the Congo, Gabon, Equatorial Guinea, United Arab Emirates, Vanuatu, Myanmar, Vietnam, North Korea, Afghanistan, Turkmenistan, Iran, Syria, New Caledonia, New Zealand, Brunei, Eritrea, Yemen, Libya, South Sudan
+ANTI-JOIN B: 2023 values with NO map unit: 31
+     Aruba, Andorra, Antigua and Barbuda, Bermuda, Comoros, Cabo Verde, Curacao, Cayman Islands, Dominica, Faroe Islands, Grenada, Hong Kong SAR, China, Kiribati, St. Kitts and Nevis, St. Lucia, Macao SAR, China, Maldives, Marshall Islands, Malta, Mauritius, Naoero, Palau, San Marino, Sao Tome and Principe, Sint Maarten (Dutch part), Seychelles, Tonga, Tuvalu, St. Vincent and the Grenadines, Samoa, Kosovo
+name found on BOTH sides of the anti-joins: {'kosovo'}
+   map says: {'ISO_A3': '-99', 'ISO_A3_EH': '-99', 'ADM0_A3': 'KOS'} | World Bank uses: XKX
+FINAL map units with a value after recoding Kosovo: 144 of 177
+   map units still without a value: 33;  2023 values still without a map unit: 30
+
+==============================================================================
+Q1.4  Focus country
+==============================================================================
+Burundi (BDI) 2023 value: 5.7225 % of GDP
+map unit after join: YES - Burundi
+
+==============================================================================
+Q1.5  Map in Equal Earth
+==============================================================================
+units per class: {'< 1': 46, '1 – 2': 23, '2 – 5': 33, '5 – 10': 21, '10 – 20': 12, '≥ 20': 9}
+saved fig1_remittances_2023_equal_earth.svg
+
+==============================================================================
+Q2.1  Continent shares of area (Antarctica excluded)
+==============================================================================
+                         Web Mercator (3857)  Equal Earth (8857)  Mercator minus Equal Earth
+CONTINENT                                                                                   
+Asia                                    14.4                23.1                        -8.8
+Africa                                  10.2                22.2                       -11.9
+North America                           34.6                18.1                        16.5
+Europe                                  31.1                17.1                        14.0
+South America                            6.4                13.2                        -6.8
+Oceania                                  3.3                 6.3                        -3.0
+Seven seas (open ocean)                  0.0                 0.0                        -0.0
+column totals: {'Web Mercator (3857)': 100.0, 'Equal Earth (8857)': 100.0}
+Africa: 10.2 vs 22.2;  Europe: 31.1 vs 17.1;  Mercator Europe/Africa ratio 3.0x vs Equal Earth 0.8x
+
+==============================================================================
+Q2.2  Mercator beside Equal Earth
+==============================================================================
+saved fig2_remittances_2023_mercator_vs_equal_earth.svg
+
+==============================================================================
+Q3.1  Change 2013 -> 2023 (percentage points of GDP)
+==============================================================================
+economies with a value in BOTH years: 167  (falls: 72)
+COUNTRIES ON THE MAP WITH A CHANGE: 141
+   falls: 57   rises: 84   no change: 0
+LARGEST RISE (on map): Nicaragua +16.34 pp   (2013 9.85 -> 2023 26.18)
+LARGEST FALL (on map): Armenia -13.32 pp   (2013 19.71 -> 2023 6.40)
+top 3 rises on map: [('Nicaragua', 16.34), ('Gambia', 13.63), ('Honduras', 9.36)]
+top 3 falls on map: [('Armenia', -13.32), ('Kyrgyzstan', -12.2), ('Moldova', -11.04)]
+for reference, all 167 economies -> largest rise: Nicaragua 16.34 | largest fall: Armenia -13.32 | not on map (no polygon at 110m): 26 economies
+Burundi change: +3.7385 pp   (2013 1.9840 -> 2023 5.7225)
+symmetric limit used: ±17  (max |change| on map = 16.34)
+
+==============================================================================
+Q3.2  Diverging change map
+==============================================================================
+saved fig3_remittance_change_2013_2023.svg
+
+==============================================================================
+BONUS  Dorling cartogram
+==============================================================================
+map units without 2023 population (no circle drawn): Western Sahara, Falkland Islands, French Southern and Antarctic Lands, Taiwan, Northern Cyprus, Somaliland
+largest remaining overlap: 0.5 km
+saved fig4_bonus_dorling_cartogram_2023.svg
+countries with remit >= 5% of GDP: 42 units = 12.3% of population but 4.6% of area (among units with data)
+countries with remit >= 10% of GDP: 21 units = 2.3% of population but 1.4% of area (among units with data)
+units with NO remittance data: 26 = 6.2% of population but 9.4% of area
+10 most populous units: [('India', 1438, 3.4), ('China', 1411, 0.1), ('United States of America', 337, 0.0), ('Indonesia', 281, 1.1), ('Pakistan', 248, 7.9), ('Nigeria', 228, 4.0), ('Brazil', 211, 0.2), ('Bangladesh', 171, 5.0), ('Russia', 144, 0.1), ('Mexico', 130, 3.7)]
+
+DONE
